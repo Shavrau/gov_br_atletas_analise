@@ -1,10 +1,10 @@
 from pyspark.sql import DataFrame
 from pyspark.sql.functions import col
 
-def transform_to_string(df):
-    for col in df.columns:
-        df = df.withColumn(col, df[col].cast('string'))
-    return df
+# def transform_to_string(df):
+#     for col in df.columns:
+#         df = df.withColumn(col, df[col].cast('string'))
+#     return df
 
 def save_to_bronze(
     df: DataFrame, 
