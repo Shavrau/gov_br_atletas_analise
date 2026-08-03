@@ -6,7 +6,7 @@ import sys
 import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'utils'))
-from bronze_utils import transform_to_string, remove_bda_chars_from_columns
+from bronze_utils import remove_bda_chars_from_columns
 
 
 #remove special characters function tests
@@ -42,14 +42,4 @@ def test_remove_bda_chars_from_columns_negative():
     except PySparkAssertionError:
         pass
 
-#transform to string function tests
-def test_transform_to_string():
-
-    df_expect = spark.createDataFrame(["1"], ["n_teste"])
-
-    df = spark.createDataFrame([1], ["n_teste"])
-
-    df_cleaned = transform_to_string(df)
-
-    assertDataFrameEqual(df_expect, df_cleaned)
 

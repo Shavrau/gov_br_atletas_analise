@@ -30,8 +30,8 @@ def cleanse_data(
 ) -> DataFrame:
     df_clean = (
         df.transform(invert_uf_and_city)
-        .transform(drop_columns,columns_to_drop)
         .transform(trim_caracteres)
+        .transform(drop_columns,columns_to_drop)
     )
 
     return df_clean

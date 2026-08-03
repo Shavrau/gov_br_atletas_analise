@@ -1,0 +1,1229 @@
+{
+  "datasets": [
+    {
+      "name": "0af0a957",
+      "displayName": "atletas_abril",
+      "config": {
+        "version": "1.1",
+        "source": "projeto_gov.silver.atletas_abril",
+        "dimensions": [
+          {
+            "name": "categoria",
+            "expr": "source.categoria",
+            "displayName": "Categoria"
+          },
+          {
+            "name": "Edital",
+            "expr": "source.edital",
+            "displayName": "Edital"
+          },
+          {
+            "name": "Modalidade",
+            "expr": "source.modalidade",
+            "displayName": "Modalidade"
+          },
+          {
+            "name": "Nome do Atleta",
+            "expr": "source.nome_do_atleta",
+            "displayName": "Nome do Atleta"
+          },
+          {
+            "name": "situação",
+            "expr": "source.`situação`",
+            "displayName": "Status"
+          },
+          {
+            "name": "uf",
+            "expr": "CONCAT('BR-', source.uf)",
+            "displayName": "Estado"
+          },
+          {
+            "name": "municipio",
+            "expr": "source.municipio",
+            "displayName": "Municipio"
+          },
+          {
+            "name": "valor_pago",
+            "expr": "source.valor_pago",
+            "displayName": "Valor Pago"
+          },
+          {
+            "name": "faixa_pagamento",
+            "expr": "CASE WHEN source.valor_pago < 1000 THEN '< R$1.000' WHEN source.valor_pago < 2000 THEN 'R$1.000 - R$1.999' WHEN source.valor_pago < 5000 THEN 'R$2.000 - R$4.999' WHEN source.valor_pago < 10000 THEN 'R$5.000 - R$9.999' ELSE '>= R$10.000' END",
+            "displayName": "Faixa de Pagamento"
+          },
+          {
+            "expr": "source.* EXCEPT (categoria, edital, modalidade, nome_do_atleta, `situação`, uf, municipio, valor_pago)"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "11ca7174",
+      "displayName": "Top 10 Athletes By Payment",
+      "queryLines": [
+        "SELECT\r\n",
+        "  nome_do_atleta AS atleta,\r\n",
+        "  modalidade,\r\n",
+        "  categoria,\r\n",
+        "  uf,\r\n",
+        "  municipio,\r\n",
+        "  edital,\r\n",
+        "  `situação`,\r\n",
+        "  SUM(valor_pago) AS total_recebido\r\n",
+        "FROM\r\n",
+        "  projeto_gov.silver.atletas_abril\r\n",
+        "GROUP BY\r\n",
+        "  nome_do_atleta,\r\n",
+        "  modalidade,\r\n",
+        "  categoria,\r\n",
+        "  uf,\r\n",
+        "  municipio,\r\n",
+        "  edital,\r\n",
+        "  `situação`\r\n",
+        "ORDER BY\r\n",
+        "  total_recebido DESC\r\n",
+        "LIMIT 10"
+      ],
+      "catalog": "projeto_gov",
+      "schema": "silver"
+    },
+    {
+      "name": "top10_athletes",
+      "displayName": "Top 10 Athletes By Payment",
+      "config": {
+        "version": "1.1",
+        "source": "projeto_gov.silver.atletas_abril",
+        "dimensions": [
+          {
+            "name": "atleta",
+            "expr": "nome_do_atleta",
+            "displayName": "Atleta"
+          },
+          {
+            "name": "modalidade",
+            "expr": "modalidade"
+          },
+          {
+            "name": "categoria",
+            "expr": "categoria"
+          },
+          {
+            "name": "uf",
+            "expr": "uf"
+          },
+          {
+            "name": "municipio",
+            "expr": "municipio"
+          },
+          {
+            "name": "edital",
+            "expr": "edital"
+          },
+          {
+            "name": "situação",
+            "expr": "`situação`"
+          }
+        ],
+        "measures": [
+          {
+            "name": "total_recebido",
+            "expr": "SUM(valor_pago)",
+            "displayName": "Total Recebido"
+          }
+        ]
+      }
+    }
+  ],
+  "relationshipGraphs": [
+    {
+      "sources": [
+        {
+          "name": "atletas_abril",
+          "datasetName": "0af0a957"
+        },
+        {
+          "name": "Untitled_dataset",
+          "datasetName": "11ca7174"
+        },
+        {
+          "name": "Top_10_Athletes_By_Payment",
+          "datasetName": "top10_athletes"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "9cc513aa",
+      "displayName": "Untitled page",
+      "layout": [
+        {
+          "widget": {
+            "name": "7166a945",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "atletas_abril__Modalidade",
+                      "expression": "`atletas_abril`.`Modalidade`"
+                    },
+                    {
+                      "name": "atletas_abril__categoria",
+                      "expression": "`atletas_abril`.`categoria`"
+                    },
+                    {
+                      "name": "sum(atletas_abril__valor_pago)",
+                      "expression": "SUM(`atletas_abril`.`valor_pago`)"
+                    },
+                    {
+                      "name": "atletas_abril__Nome do Atleta",
+                      "expression": "`atletas_abril`.`Nome do Atleta`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Top 10 atletas por pagamento",
+                "showTitle": true
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(atletas_abril__valor_pago)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "atletas_abril__Nome do Atleta",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                },
+                "extra": [
+                  {
+                    "fieldName": "atletas_abril__Modalidade"
+                  },
+                  {
+                    "fieldName": "atletas_abril__categoria"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "5a89de71",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(atletas_abril__count)",
+                      "expression": "MEASURE(`atletas_abril`.`count`)"
+                    },
+                    {
+                      "name": "atletas_abril__faixa_pagamento",
+                      "expression": "`atletas_abril`.`faixa_pagamento`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": " Distribuição de Pagamentos por Faixa",
+                "showTitle": true
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(atletas_abril__count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "atletas_abril__faixa_pagamento",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "< R$1.000",
+                        "R$1.000 - R$1.999",
+                        "R$2.000 - R$4.999",
+                        "R$5.000 - R$9.999",
+                        ">= R$10.000"
+                      ]
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "header_text",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## <span style=\"text-align:center;display:block\"><span style=\"font-size: 24px;\">Análise de Pagamentos dos Atletas Olímpicos</span></span>"
+              ],
+              "verticalAlign": "VERTICAL_ALIGN_CENTER"
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "total_pago",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "sum(atletas_abril__valor_pago)",
+                      "expression": "SUM(`atletas_abril`.`valor_pago`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Total Pago",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(atletas_abril__valor_pago)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "total_atletas",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "measure(atletas_abril__count)",
+                      "expression": "MEASURE(`atletas_abril`.`count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Total de Atletas",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(atletas_abril__count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 4,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "media_pago",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "avg(atletas_abril__valor_pago)",
+                      "expression": "AVG(`atletas_abril`.`valor_pago`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Média por Atleta",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(atletas_abril__valor_pago)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 4,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "total_modalidades",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "countdistinct(atletas_abril__Modalidade)",
+                      "expression": "COUNT(DISTINCT `atletas_abril`.`Modalidade`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "title": "Total de Modalidades",
+                "showTitle": true
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "countdistinct(atletas_abril__Modalidade)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "34f3bfa7",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "sum(atletas_abril__valor_pago)",
+                      "expression": "SUM(`atletas_abril`.`valor_pago`)"
+                    },
+                    {
+                      "name": "atletas_abril__categoria",
+                      "expression": "`atletas_abril`.`categoria`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": " Distribuição de Pagamento por Categoria",
+                "showTitle": true,
+                "showDescription": false
+              },
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(atletas_abril__valor_pago)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "axis": {
+                    "hideTitle": true
+                  },
+                  "displayName": "valor_pago"
+                },
+                "color": {
+                  "fieldName": "atletas_abril__categoria",
+                  "legend": {
+                    "hideTitle": false,
+                    "hide": false,
+                    "position": "right"
+                  },
+                  "displayName": "categoria",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Atleta Nacional",
+                        "color": {
+                          "themeColorType": "fontColor"
+                        }
+                      },
+                      {
+                        "value": "Atleta Internacional",
+                        "color": {
+                          "themeColorType": "canvasBackgroundColor"
+                        }
+                      }
+                    ],
+                    "sort": {
+                      "by": "angle-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "7236df8a",
+            "queries": [
+              {
+                "name": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_Modalidade",
+                "query": {
+                  "datasetName": "0af0a957",
+                  "fields": [
+                    {
+                      "name": "Modalidade",
+                      "expression": "`Modalidade`"
+                    },
+                    {
+                      "name": "Modalidade_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "center"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "Modalidade",
+                    "queryName": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_Modalidade"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "01ee070d",
+            "queries": [
+              {
+                "name": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_categoria",
+                "query": {
+                  "datasetName": "0af0a957",
+                  "fields": [
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    },
+                    {
+                      "name": "categoria_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "center"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "categoria",
+                    "queryName": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_categoria"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "239e0b1c",
+            "queries": [
+              {
+                "name": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_municipio",
+                "query": {
+                  "datasetName": "0af0a957",
+                  "fields": [
+                    {
+                      "name": "municipio",
+                      "expression": "`municipio`"
+                    },
+                    {
+                      "name": "municipio_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "center"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "municipio",
+                    "queryName": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_municipio"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f836c62f",
+            "queries": [
+              {
+                "name": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_uf",
+                "query": {
+                  "datasetName": "0af0a957",
+                  "fields": [
+                    {
+                      "name": "uf",
+                      "expression": "`uf`"
+                    },
+                    {
+                      "name": "uf_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "center"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "uf",
+                    "queryName": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_uf"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "5a8da5fd",
+            "queries": [
+              {
+                "name": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_Edital",
+                "query": {
+                  "datasetName": "0af0a957",
+                  "fields": [
+                    {
+                      "name": "Edital",
+                      "expression": "`Edital`"
+                    },
+                    {
+                      "name": "Edital_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "center"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "Edital",
+                    "queryName": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_Edital"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "493fe62e",
+            "queries": [
+              {
+                "name": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_situação",
+                "query": {
+                  "datasetName": "0af0a957",
+                  "fields": [
+                    {
+                      "name": "situação",
+                      "expression": "`situação`"
+                    },
+                    {
+                      "name": "situação_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "disallowAll": false,
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "headerAlignment": "center"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "situação",
+                    "queryName": "dashboards/01f18960de371e3f8928e2b5d1cecd5c/datasets/01f18ba5970b1bb5a5345430856d4d6a_situação"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 2,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "pagamentos",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "sum(atletas_abril__valor_pago)",
+                      "expression": "SUM(`atletas_abril`.`valor_pago`)"
+                    },
+                    {
+                      "name": "atletas_abril__uf",
+                      "expression": "`atletas_abril`.`uf`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "frame": {
+                "showTitle": true,
+                "title": "Valor pago por estado"
+              },
+              "widgetType": "choropleth-map",
+              "encodings": {
+                "color": {
+                  "fieldName": "sum(atletas_abril__valor_pago)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "region": {
+                  "regionType": "mapbox-v4-admin",
+                  "admin0": {
+                    "type": "value",
+                    "value": "Brasil",
+                    "geographicRole": "admin0-name"
+                  },
+                  "admin1": {
+                    "fieldName": "atletas_abril__uf",
+                    "type": "field",
+                    "geographicRole": "admin1-iso-3166-2"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "estados",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "sum(atletas_abril__valor_pago)",
+                      "expression": "SUM(`atletas_abril`.`valor_pago`)"
+                    },
+                    {
+                      "name": "atletas_abril__uf",
+                      "expression": "`atletas_abril`.`uf`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Estados com maior valor pago"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(atletas_abril__valor_pago)",
+                  "axis": {
+                    "hideLabels": true
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "atletas_abril__uf",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "sum(atletas_abril__valor_pago)"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 18,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "atletas-co",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "atletas_abril__Nome do Atleta",
+                      "expression": "`atletas_abril`.`Nome do Atleta`"
+                    },
+                    {
+                      "name": "atletas_abril__Modalidade",
+                      "expression": "`atletas_abril`.`Modalidade`"
+                    },
+                    {
+                      "name": "atletas_abril__uf",
+                      "expression": "`atletas_abril`.`uf`"
+                    },
+                    {
+                      "name": "atletas_abril__Edital",
+                      "expression": "`atletas_abril`.`Edital`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`atletas_abril`.`situação` IN ('Pendente')"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Atletas com pagamento pendente"
+              },
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "atletas_abril__Nome do Atleta"
+                  },
+                  {
+                    "fieldName": "atletas_abril__Modalidade"
+                  },
+                  {
+                    "fieldName": "atletas_abril__uf"
+                  },
+                  {
+                    "fieldName": "atletas_abril__Edital"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "pagamentos-por-es",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "fields": [
+                    {
+                      "name": "sum(atletas_abril__valor_pago)",
+                      "expression": "SUM(`atletas_abril`.`valor_pago`)"
+                    },
+                    {
+                      "name": "atletas_abril__Modalidade",
+                      "expression": "`atletas_abril`.`Modalidade`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Pagamentos por Esporte"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(atletas_abril__valor_pago)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "atletas_abril__Modalidade",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#1A242C",
+        "dark": "#1A242C"
+      },
+      "widgetBackgroundColor": {
+        "light": "#12181D",
+        "dark": "#12181D"
+      },
+      "widgetBorderColor": {
+        "light": "#11171C",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#E8ECF0",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#9877C1",
+        "dark": "#9877C1"
+      },
+      "visualizationColors": [
+        "#0B4B60",
+        "#1A6892",
+        "#4D8CC0",
+        "#9580CE",
+        "#CC90C2",
+        "#EAB0D0",
+        "#F8DAE8"
+      ],
+      "widgetHeaderAlignment": "CENTER",
+      "fontFamily": "Space Grotesk",
+      "widgetPadding": 8,
+      "widgetMargin": 4,
+      "widgetCornerRadius": 0,
+      "widgetShadow": 0,
+      "continuousGradient": {
+        "lightMode": {
+          "fromCategoricalIndex": 0
+        },
+        "darkMode": {
+          "fromCategoricalIndex": 0
+        }
+      },
+      "fontSettings": {
+        "base": {
+          "fontFamily": "Space Grotesk",
+          "fontColor": {
+            "light": "#E8ECF0",
+            "dark": "#E8ECF0"
+          },
+          "fontSize": 14,
+          "fontWeight": 400
+        },
+        "widgetTitle": {
+          "fontSize": 16,
+          "fontWeight": 500
+        },
+        "widgetDescription": {
+          "fontSize": 14,
+          "fontWeight": 400
+        },
+        "fieldTitle": {
+          "textCase": "TEXT_CASE_UPPERCASE",
+          "fontColor": {
+            "light": "#D1D4D8",
+            "dark": "#D1D4D8"
+          },
+          "fontSize": 13,
+          "fontWeight": 400
+        },
+        "fieldValue": {
+          "fontColor": {
+            "light": "#D1D4D8",
+            "dark": "#D1D4D8"
+          },
+          "fontSize": 13,
+          "fontWeight": 400
+        }
+      },
+      "gridLineColor": {
+        "light": "#383E42",
+        "dark": "#383E42"
+      },
+      "axisLineColor": {
+        "light": "#515960",
+        "dark": "#515960"
+      }
+    },
+    "applyModeEnabled": false
+  }
+}
